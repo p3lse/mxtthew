@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Matthew | Vanguard Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,600&display=swap');
+
+        :root {
+            --bg_base: #020202;
+            --text_main: #ffffff;
+            --text_muted: #777777;
+            --border_light: rgba(255, 255, 255, 0.05);
+            --accent: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg_base);
+            color: var(--text_main);
+            overflow: hidden; 
+        }
+
+        /* --- Zoomed Out Loader --- */
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: #000; padding: 0 1rem;
+        }
+        .typing_container { 
+            display: flex; align-items: center; justify-content: center; 
+            flex_wrap: nowrap; max-width: 100%; white-space: nowrap;
+        }
+        .typing_wrapper {
+            display: inline_flex; align-items: center; justify-content: flex_start;
+            overflow: hidden; white-space: nowrap; width: 0; 
+        }
+        .typing_text {
+            font-size: clamp(1rem, 3vw, 2.5rem); font-weight: 700; color: #fff; 
+            letter-spacing: -0.02em; white-space: nowrap;
+        }
+        .cursive_accent { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; color: #999; margin: 0 0.15em; }
+        .cursor_blink { 
+            font-size: clamp(1rem, 3vw, 2.5rem); font-weight: 300; color: #fff; 
+            margin-left: 2px; animation: blink 0.8s infinite; flex_shrink: 0;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* --- Minimal Top Nav --- */
+        .top_nav {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 1.5rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; z-index: 100;
+        }
+        .back_btn {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border_light);
+            color: #fff; padding: 0.4rem 1rem; border-radius: 6px;
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            cursor: pointer; backdrop-filter: blur(10px); text-decoration: none; transition: 0.3s;
+        }
+        .back_btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+
+        /* --- Split Layout (60/40) --- */
+        .split_layout { display: flex; width: 100vw; height: 100vh; }
+
+        .left_pane {
+            flex: 1.5; position: relative; background: #000; overflow: hidden;
+            border-right: 1px solid var(--border_light);
+        }
+        .left_pane video {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.8;
+        }
+
+        /* --- Content Pane (Tight & Zoomed Out) --- */
+        .right_pane {
+            flex: 1; display: flex; flex-direction: column; justify-content: center;
+            padding: 2rem 4rem; background: #020202; position: relative;
+        }
+        .content_wrapper { max-width: 360px; width: 100%; }
+
+        .gsap_reveal { opacity: 0; transform: translateY(10px); }
+
+        .mini_badge {
+            font-size: 0.65rem; font-weight: 800; letter-spacing: 0.2em; color: #444;
+            text-transform: uppercase; margin-bottom: 1rem; display: block;
+        }
+
+        h1 { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin-bottom: 1rem; }
+        h1 span { font-family: 'Playfair Display', serif; font-weight: 400; font-style: italic; color: #666; }
+        
+        .description { color: var(--text_muted); font-size: 0.85rem; line-height: 1.7; margin-bottom: 2rem; }
+
+        /* Sleek Lead Capture */
+        .input_box {
+            position: relative; margin-bottom: 0.8rem;
+        }
+        .input_box input {
+            width: 100%; background: rgba(255,255,255,0.02); border: 1px solid var(--border_light);
+            border-radius: 4px; padding: 0.8rem; color: #fff; font-size: 0.8rem; outline: none;
+            transition: 0.3s;
+        }
+        .input_box input:focus { border-color: #444; background: rgba(255,255,255,0.04); }
+
+        .notify_btn {
+            width: 100%; background: #fff; color: #000; border: none; padding: 0.9rem;
+            border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.1em; cursor: pointer; transition: 0.3s;
+        }
+        .notify_btn:hover { background: #ccc; transform: scale(0.99); }
+
+        /* Feature Row */
+        .feature_row { 
+            margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border_light);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+        }
+        .f_item h4 { font-size: 0.75rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff; }
+        .f_item p { font-size: 0.7rem; color: #555; line-height: 1.4; }
+
+        .contact_footer { margin-top: 3rem; font-size: 0.7rem; color: #333; }
+        .contact_footer a { color: #555; text-decoration: none; font-weight: 600; }
+
+        @media (max-width: 850px) {
+            .split_layout { flex-direction: column; overflow-y: auto; }
+            .left_pane { flex: none; height: 35vh; border-right: none; border-bottom: 1px solid var(--border_light); }
+            .right_pane { padding: 3rem 2rem; align-items: center; text-align: center; }
+            .content_wrapper { max-width: 100%; }
+            .feature_row { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="typing_container">
+            <div class="typing_wrapper" id="typing-wrapper">
+                <div class="typing_text" id="typing-text">Project <span class="cursive_accent">Discovery</span> Engine.</div>
+            </div>
+            <span class="cursor_blink">|</span>
+        </div>
+    </div>
+
+    <header class="top_nav">
+        <a href="index.html" class="back_btn">Go Back</a>
+        <div style="font-size: 0.65rem; font-weight: 800; letter-spacing: 0.3em; color: #333;">MATTHEW</div>
+    </header>
+
+    <div class="split_layout">
+        
+        <div class="left_pane">
+            <video autoplay loop muted playsinline src="video-comingsoon.mp4"></video>
+        </div>
+
+        <div class="right_pane">
+            <div class="content_wrapper">
+                
+                <span class="mini_badge gsap_reveal">In Development...</span>
+                <h1 class="gsap_reveal">Project <span>Discovery</span> Engine</h1>
+                <p class="description gsap_reveal">
+                    Stop guessing your project investment. Our upcoming logic engine allows you to architect your digital infrastructure and receive a professional estimate in seconds.
+                </p>
+
+                <div class="gsap_reveal">
+                    <div class="input_box">
+                        <input type="email" id="userEmail" placeholder="Email Address">
+                    </div>
+                    <button class="notify_btn" id="notifyBtn">Request Early Access</button>
+                </div>
+
+                <div class="feature_row gsap_reveal">
+                    <div class="f_item">
+                        <h4>Live Quotes</h4>
+                        <p>Real time price calculations based on complexity.</p>
+                    </div>
+                    <div class="f_item">
+                        <h4>Smart Logic</h4>
+                        <p>Dynamic questions that understand your brand goals.</p>
+                    </div>
+                </div>
+
+                <p class="contact_footer gsap_reveal">
+                    Inquiries: <a href="mailto:sdfs47023@gmail.com">sdfs47023@gmail.com</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tl = gsap.timeline({
+            onComplete: () => {
+                document.getElementById('loader').style.display = 'none';
+                gsap.to('.gsap_reveal', { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" });
+            }
+        });
+
+        const wrap = document.getElementById('typing-wrapper');
+        const text = document.getElementById('typing-text');
+        gsap.set(wrap, { width: 'auto' });
+        const targetW = text.scrollWidth + 15; 
+        gsap.set(wrap, { width: 0 });
+
+        tl.to(wrap, { width: targetW, duration: 1.8, ease: "power2.out", delay: 0.5 })
+          .to(".cursor_blink", { opacity: 0, duration: 0.2, delay: 0.5 }) 
+          .to("#loader", { opacity: 0, duration: 0.8, ease: "power4.inOut" });
+
+        document.getElementById('notifyBtn').addEventListener('click', function() {
+            const email = document.getElementById('userEmail').value;
+            if(email) {
+                this.textContent = "Waitlist Joined";
+                this.style.background = "#22c55e";
+                this.style.color = "#fff";
+                document.getElementById('userEmail').disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>
