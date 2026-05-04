@@ -3,17 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Matthew | Vanguard Portal</title>
+    <title>Mode Creative | Discovery Engine</title>
+    
+    <!-- ========================================== -->
+    <!-- 1. EXTERNAL LIBRARIES                      -->
+    <!-- What this does: Loads GSAP for the smooth  -->
+    <!-- typing animations and card reveal effects. -->
+    <!-- ========================================== -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
     <style>
+        /* ========================================== */
+        /* 2. GLOBAL STYLES & VARIABLES               */
+        /* What this does: Sets the luxury minimalist */
+        /* color palette, fonts, and base rules.      */
+        /* ========================================== */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,600&display=swap');
 
         :root {
-            --bg_base: #020202;
+            --bg_base: #000000;
+            --card_bg: #070707;
             --text_main: #ffffff;
-            --text_muted: #777777;
-            --border_light: rgba(255, 255, 255, 0.05);
-            --accent: #ffffff;
+            --text_muted: #888888;
+            --border_light: rgba(255, 255, 255, 0.1);
+            --border_active: rgba(255, 255, 255, 0.8);
+            --success: #22c55e;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -22,178 +36,464 @@
             font-family: 'Inter', sans-serif;
             background-color: var(--bg_base);
             color: var(--text_main);
-            overflow: hidden; 
+            overflow: hidden; /* Locks the body so only the right side scrolls */
         }
 
-        /* --- Zoomed Out Loader --- */
+        /* ========================================== */
+        /* 3. LOADER UI STYLES                        */
+        /* What this does: Styles the black screen    */
+        /* and the typing text seen on initial load.  */
+        /* ========================================== */
         #loader {
             position: fixed; inset: 0; z-index: 9999;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             background: #000; padding: 0 1rem;
         }
-        .typing_container { 
-            display: flex; align-items: center; justify-content: center; 
-            flex_wrap: nowrap; max-width: 100%; white-space: nowrap;
-        }
-        .typing_wrapper {
-            display: inline_flex; align-items: center; justify-content: flex_start;
-            overflow: hidden; white-space: nowrap; width: 0; 
-        }
-        .typing_text {
-            font-size: clamp(1rem, 3vw, 2.5rem); font-weight: 700; color: #fff; 
-            letter-spacing: -0.02em; white-space: nowrap;
-        }
-        .cursive_accent { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; color: #999; margin: 0 0.15em; }
-        .cursor_blink { 
-            font-size: clamp(1rem, 3vw, 2.5rem); font-weight: 300; color: #fff; 
-            margin-left: 2px; animation: blink 0.8s infinite; flex_shrink: 0;
-        }
+        .typing_container { display: flex; align-items: center; justify-content: center; flex_wrap: nowrap; max-width: 100%; white-space: nowrap; }
+        .typing_wrapper { display: inline-flex; align-items: center; justify-content: flex_start; overflow: hidden; white-space: nowrap; width: 0; }
+        .typing_text { font-size: clamp(1.2rem, 3vw, 2.5rem); font-weight: 700; color: #fff; letter-spacing: -0.02em; white-space: nowrap; }
+        .cursive_accent { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; color: #aaa; margin: 0 0.15em; }
+        .cursor_blink { font-size: clamp(1.2rem, 3vw, 2.5rem); font-weight: 300; color: #fff; margin-left: 2px; animation: blink 0.8s infinite; flex_shrink: 0; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-        /* --- Minimal Top Nav --- */
+        /* ========================================== */
+        /* 4. TOP NAVIGATION BAR STYLES               */
+        /* What this does: Styles the "Exit Portal"   */
+        /* button and the "Operational" status text.  */
+        /* ========================================== */
         .top_nav {
-            position: fixed; top: 0; left: 0; width: 100%; padding: 1.5rem 2rem;
+            position: fixed; top: 0; left: 0; width: 100%; padding: 1.5rem 3rem;
             display: flex; justify-content: space-between; align-items: center; z-index: 100;
+            pointer-events: none;
         }
         .back_btn {
             background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border_light);
-            color: #fff; padding: 0.4rem 1rem; border-radius: 6px;
-            font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            color: #fff; padding: 0.5rem 1.2rem; border-radius: 100px; pointer-events: auto;
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
             cursor: pointer; backdrop-filter: blur(10px); text-decoration: none; transition: 0.3s;
         }
-        .back_btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+        .back_btn:hover { background: rgba(255, 255, 255, 0.1); }
+        .system_status { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.2em; color: #555; text-transform: uppercase; }
 
-        /* --- Split Layout (60/40) --- */
-        .split_layout { display: flex; width: 100vw; height: 100vh; }
+        /* ========================================== */
+        /* 5. SPLIT LAYOUT CONTAINER                  */
+        /* What this does: Creates the 2-column look. */
+        /* ========================================== */
+        .app_container { display: flex; width: 100vw; height: 100vh; padding-top: 5rem; }
 
-        .left_pane {
-            flex: 1.5; position: relative; background: #000; overflow: hidden;
-            border-right: 1px solid var(--border_light);
+        /* ========================================== */
+        /* 6. LEFT PANE: COMMAND CENTER & INVOICE     */
+        /* What this does: Keeps the left side locked */
+        /* in place. Includes the scrollable receipt. */
+        /* ========================================== */
+        .command_center {
+            width: 420px; flex-shrink: 0; display: flex; flex-direction: column;
+            padding: 2.5rem; border-right: 1px solid var(--border_light); background: #020202;
+            z-index: 10; height: calc(100vh - 5rem);
         }
-        .left_pane video {
-            width: 100%; height: 100%; object-fit: cover; opacity: 0.8;
-        }
-
-        /* --- Content Pane (Tight & Zoomed Out) --- */
-        .right_pane {
-            flex: 1; display: flex; flex-direction: column; justify-content: center;
-            padding: 2rem 4rem; background: #020202; position: relative;
-        }
-        .content_wrapper { max-width: 360px; width: 100%; }
-
-        .gsap_reveal { opacity: 0; transform: translateY(10px); }
-
-        .mini_badge {
-            font-size: 0.65rem; font-weight: 800; letter-spacing: 0.2em; color: #444;
-            text-transform: uppercase; margin-bottom: 1rem; display: block;
-        }
-
-        h1 { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin-bottom: 1rem; }
-        h1 span { font-family: 'Playfair Display', serif; font-weight: 400; font-style: italic; color: #666; }
         
-        .description { color: var(--text_muted); font-size: 0.85rem; line-height: 1.7; margin-bottom: 2rem; }
+        .command_header h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+        .command_header p { font-size: 0.85rem; color: var(--text_muted); line-height: 1.6; }
 
-        /* Sleek Lead Capture */
-        .input_box {
-            position: relative; margin-bottom: 0.8rem;
+        .invoice_container {
+            margin-top: 2rem; background: var(--card_bg); border: 1px solid var(--border_light);
+            border-radius: 12px; padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column;
+            overflow: hidden;
         }
-        .input_box input {
-            width: 100%; background: rgba(255,255,255,0.02); border: 1px solid var(--border_light);
-            border-radius: 4px; padding: 0.8rem; color: #fff; font-size: 0.8rem; outline: none;
-            transition: 0.3s;
+        .invoice_title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.15em; color: #666; text-transform: uppercase; margin-bottom: 1rem; border-bottom: 1px solid var(--border_light); padding-bottom: 0.8rem; flex-shrink: 0; }
+        
+        /* Sleek custom scrollbar for the receipt */
+        .invoice_list { list-style: none; overflow-y: auto; padding-right: 10px; margin-bottom: 1rem; }
+        .invoice_list::-webkit-scrollbar { width: 3px; }
+        .invoice_list::-webkit-scrollbar-track { background: transparent; }
+        .invoice_list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .invoice_item { display: flex; justify-content: space-between; align-items: flex_start; margin-bottom: 0.8rem; font-size: 0.8rem; }
+        .invoice_item_name { color: #aaa; font-weight: 500; padding-right: 1rem; line-height: 1.4; }
+        .invoice_item_price { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+        .invoice_total_row { border-top: 1px solid var(--border_light); padding-top: 1.2rem; flex-shrink: 0; }
+        .estimate_label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.15em; color: #666; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
+        .live_price { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.04em; color: #fff; line-height: 1; display: flex; align-items: center; gap: 0.4rem; }
+        .live_price span { font-size: 1rem; font-weight: 500; color: #666; }
+
+        .submit_btn {
+            width: 100%; background: #fff; color: #000; border: none; padding: 1.2rem;
+            border-radius: 8px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.1em; cursor: pointer; transition: 0.3s; margin-top: 1.5rem; flex-shrink: 0;
         }
-        .input_box input:focus { border-color: #444; background: rgba(255,255,255,0.04); }
+        .submit_btn:hover { background: #ccc; transform: translateY(-2px); }
+        .submit_btn.success_state { background: var(--success); color: #fff; pointer-events: none; transform: none; }
 
-        .notify_btn {
-            width: 100%; background: #fff; color: #000; border: none; padding: 0.9rem;
-            border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
-            letter-spacing: 0.1em; cursor: pointer; transition: 0.3s;
+        .contact_info { margin-top: 1.2rem; font-size: 0.75rem; color: #555; text-align: center; flex-shrink: 0; }
+        .contact_info a { color: #888; text-decoration: none; font-weight: 600; transition: 0.3s; }
+        .contact_info a:hover { color: #fff; }
+
+        /* ========================================== */
+        /* 7. RIGHT PANE: SCROLLING QUESTIONNAIRE     */
+        /* What this does: Styles the questions, the  */
+        /* grid layouts, and the interactive cards.   */
+        /* ========================================== */
+        .questionnaire_scroll { flex: 1; overflow-y: auto; padding: 2.5rem 5rem 8rem; }
+        .questionnaire_scroll::-webkit-scrollbar { width: 0px; } /* Hides main scrollbar for app feel */
+
+        .q_section { margin-bottom: 4rem; opacity: 0; transform: translateY(20px); }
+        .q_title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.01em; color: #fff; }
+        .q_desc { font-size: 0.85rem; color: var(--text_muted); margin-bottom: 1.5rem; }
+
+        .grid_2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid_3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+        .select_card {
+            background: var(--card_bg); border: 1px solid var(--border_light);
+            border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease;
+            display: flex; flex-direction: column; min-height: 140px; position: relative;
         }
-        .notify_btn:hover { background: #ccc; transform: scale(0.99); }
+        .select_card:hover { border-color: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        
+        .card_top { display: flex; justify-content: space-between; align-items: flex_start; margin-bottom: 1rem; }
+        .card_title { font-size: 0.95rem; font-weight: 700; color: #ddd; transition: 0.3s; }
+        .card_price { font-size: 0.75rem; font-weight: 700; color: #888; background: rgba(255,255,255,0.05); padding: 0.3rem 0.6rem; border-radius: 100px; transition: 0.3s; }
+        .card_desc { font-size: 0.8rem; color: var(--text_muted); line-height: 1.6; }
 
-        /* Feature Row */
-        .feature_row { 
-            margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border_light);
-            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+        /* The style when a user clicks a card */
+        .select_card.active { background: rgba(255, 255, 255, 0.05); border-color: var(--border_active); }
+        .select_card.active .card_title { color: #fff; }
+        .select_card.active .card_price { background: #fff; color: #000; }
+
+        /* ========================================== */
+        /* 8. CLIENT DATA INPUT STYLES                */
+        /* What this does: Styles the final email/name*/
+        /* form at the very bottom of the page.       */
+        /* ========================================== */
+        .client_details { background: var(--card_bg); border: 1px solid var(--border_light); border-radius: 12px; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+        .client_details input {
+            width: 100%; background: #000; border: 1px solid var(--border_light);
+            border-radius: 8px; padding: 1.2rem; color: #fff; font-family: 'Inter', sans-serif;
+            font-size: 0.95rem; outline: none; transition: 0.3s;
         }
-        .f_item h4 { font-size: 0.75rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff; }
-        .f_item p { font-size: 0.7rem; color: #555; line-height: 1.4; }
+        .client_details input:focus { border-color: rgba(255, 255, 255, 0.5); }
+        .client_details input::placeholder { color: #555; }
 
-        .contact_footer { margin-top: 3rem; font-size: 0.7rem; color: #333; }
-        .contact_footer a { color: #555; text-decoration: none; font-weight: 600; }
-
-        @media (max-width: 850px) {
-            .split_layout { flex-direction: column; overflow-y: auto; }
-            .left_pane { flex: none; height: 35vh; border-right: none; border-bottom: 1px solid var(--border_light); }
-            .right_pane { padding: 3rem 2rem; align-items: center; text-align: center; }
-            .content_wrapper { max-width: 100%; }
-            .feature_row { text-align: left; }
+        /* Mobile Responsiveness */
+        @media (max-width: 1024px) {
+            .app_container { flex-direction: column; overflow-y: auto; padding-top: 4rem; }
+            body { overflow: auto; }
+            .command_center { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border_light); padding: 2rem 5%; }
+            .questionnaire_scroll { padding: 3rem 5%; overflow: visible; }
+            .grid_3 { grid-template-columns: 1fr; }
+            .grid_2 { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Loader -->
+    <!-- ========================================== -->
+    <!-- HTML: LOADER SCREEN                        -->
+    <!-- ========================================== -->
     <div id="loader">
         <div class="typing_container">
             <div class="typing_wrapper" id="typing-wrapper">
-                <div class="typing_text" id="typing-text">Project <span class="cursive_accent">Discovery</span> Engine.</div>
+                <div class="typing_text" id="typing-text">Initializing <span class="cursive_accent">Discovery</span> Engine.</div>
             </div>
             <span class="cursor_blink">|</span>
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- HTML: TOP NAVIGATION                       -->
+    <!-- ========================================== -->
     <header class="top_nav">
-        <a href="index.html" class="back_btn">Go Back</a>
-        <div style="font-size: 0.65rem; font-weight: 800; letter-spacing: 0.3em; color: #333;">MATTHEW</div>
+        <a href="index.html" class="back_btn">Exit Portal</a>
+        <div class="system_status">Operational</div>
     </header>
 
-    <div class="split_layout">
+    <div class="app_container">
         
-        <div class="left_pane">
-            <video autoplay loop muted playsinline src="video-comingsoon.mp4"></video>
+        <!-- ========================================== -->
+        <!-- HTML: LEFT PANE (COMMAND CENTER)           -->
+        <!-- ========================================== -->
+        <div class="command_center">
+            <div class="command_header">
+                <h1>Project <span>Discovery</span></h1>
+                <p>Architect your digital requirements to generate a real time investment estimate.</p>
+            </div>
+
+            <!-- The Live Receipt -->
+            <div class="invoice_container">
+                <span class="invoice_title">Investment Breakdown</span>
+                <ul class="invoice_list" id="invoice_list">
+                    <!-- Javascript populates this list automatically -->
+                </ul>
+                <div class="invoice_total_row">
+                    <span class="estimate_label">Final Estimate</span>
+                    <div class="live_price"><span>A$</span><span id="price_display">89.99</span></div>
+                </div>
+            </div>
+
+            <button class="submit_btn" id="submitBtn">Finalize Architecture</button>
+            <p class="contact_info">Direct Support: <a href="mailto:sdfs47023@gmail.com">sdfs47023@gmail.com</a></p>
         </div>
 
-        <div class="right_pane">
-            <div class="content_wrapper">
-                
-                <span class="mini_badge gsap_reveal">In Development...</span>
-                <h1 class="gsap_reveal">Project <span>Discovery</span> Engine</h1>
-                <p class="description gsap_reveal">
-                    Stop guessing your project investment. Our upcoming logic engine allows you to architect your digital infrastructure and receive a professional estimate in seconds.
-                </p>
-
-                <div class="gsap_reveal">
-                    <div class="input_box">
-                        <input type="email" id="userEmail" placeholder="Email Address">
+        <!-- ========================================== -->
+        <!-- HTML: RIGHT PANE (QUESTIONNAIRE)           -->
+        <!-- Contains the 8 configuration questions     -->
+        <!-- ========================================== -->
+        <div class="questionnaire_scroll">
+            
+            <!-- Question 1: Platform Architecture -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">01. Core Platform Architecture</h2>
+                <p class="q_desc">Select the structural foundation of your website.</p>
+                <div class="grid_3 radio_group" data-group="platform">
+                    <div class="select_card active base_select" data-price="89.99" data-name="Starter Architecture">
+                        <div class="card_top">
+                            <span class="card_title">Starter</span>
+                            <span class="card_price">A$89.99</span>
+                        </div>
+                        <p class="card_desc">A 5 page responsive layout with bespoke UI. Perfect for new brands entering the market.</p>
                     </div>
-                    <button class="notify_btn" id="notifyBtn">Request Early Access</button>
+                    <div class="select_card base_select" data-price="179.99" data-name="Portfolio Architecture">
+                        <div class="card_top">
+                            <span class="card_title">Portfolio</span>
+                            <span class="card_price">A$179.99</span>
+                        </div>
+                        <p class="card_desc">A 10 page layout including a blog and dynamic media functionality.</p>
+                    </div>
+                    <div class="select_card base_select" data-price="299.99" data-name="Business Architecture">
+                        <div class="card_top">
+                            <span class="card_title">Business</span>
+                            <span class="card_price">A$299.99</span>
+                        </div>
+                        <p class="card_desc">A full scale 20 page platform equipped with storefronts and deep logic.</p>
+                    </div>
                 </div>
-
-                <div class="feature_row gsap_reveal">
-                    <div class="f_item">
-                        <h4>Live Quotes</h4>
-                        <p>Real time price calculations based on complexity.</p>
-                    </div>
-                    <div class="f_item">
-                        <h4>Smart Logic</h4>
-                        <p>Dynamic questions that understand your brand goals.</p>
-                    </div>
-                </div>
-
-                <p class="contact_footer gsap_reveal">
-                    Inquiries: <a href="mailto:sdfs47023@gmail.com">sdfs47023@gmail.com</a>
-                </p>
-
             </div>
+
+            <!-- Question 2: Design & Immersion -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">02. Design & Immersion</h2>
+                <p class="q_desc">Determine the aesthetic complexity and interactive feel of the platform.</p>
+                <div class="grid_3 radio_group" data-group="visual">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Clean Minimalist Design">
+                        <div class="card_top">
+                            <span class="card_title">Minimalist</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">Standard high fidelity design focusing on crisp typography and spacing.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="150.00" data-name="GSAP Interactive Animations">
+                        <div class="card_top">
+                            <span class="card_title">Animated</span>
+                            <span class="card_price">+A$150.00</span>
+                        </div>
+                        <p class="card_desc">Physics based scroll effects and dynamic transitions between sections.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="350.00" data-name="Premium 3D Environments">
+                        <div class="card_top">
+                            <span class="card_title">Custom 3D</span>
+                            <span class="card_price">+A$350.00</span>
+                        </div>
+                        <p class="card_desc">Integrated 3D objects and WebGL rendering for ultimate visual immersion.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 3: Backend Management -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">03. Backend Management</h2>
+                <p class="q_desc">Choose how you will interact with the platform post launch.</p>
+                <div class="grid_3 radio_group" data-group="backend">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Static Managed Framework">
+                        <div class="card_top">
+                            <span class="card_title">Static Frame</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">Hardcoded files optimized for speed. Changes are handled via developer requests.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="100.00" data-name="Custom CMS Dashboard">
+                        <div class="card_top">
+                            <span class="card_title">CMS Dashboard</span>
+                            <span class="card_price">+A$100.00</span>
+                        </div>
+                        <p class="card_desc">A private portal allowing you to update text and images independently.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="250.00" data-name="Commerce Logic Integration">
+                        <div class="card_top">
+                            <span class="card_title">Commerce Logic</span>
+                            <span class="card_price">+A$250.00</span>
+                        </div>
+                        <p class="card_desc">Secure storefront architecture for selling physical or digital assets.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 4: Brand Identity System -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">04. Brand Identity System</h2>
+                <p class="q_desc">Do you require a new logo and visual identity constructed from scratch?</p>
+                <div class="grid_2 radio_group" data-group="brand">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Existing Brand Assets Applied">
+                        <div class="card_top">
+                            <span class="card_title">Provide My Own</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">We will strictly utilize your current logo and brand guidelines.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="150.00" data-name="Full Brand Identity Creation">
+                        <div class="card_top">
+                            <span class="card_title">Create Identity</span>
+                            <span class="card_price">+A$150.00</span>
+                        </div>
+                        <p class="card_desc">Complete logo design, typography selection, and color theory guidelines.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 5: Copywriting Services -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">05. Copywriting Services</h2>
+                <p class="q_desc">How will the written content for your platform be generated?</p>
+                <div class="grid_2 radio_group" data-group="copy">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Client Provided Copywriting">
+                        <div class="card_top">
+                            <span class="card_title">Provide My Own</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">You will supply all text documents and headings for the website.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="200.00" data-name="Professional Copywriting Service">
+                        <div class="card_top">
+                            <span class="card_title">Professional Copy</span>
+                            <span class="card_price">+A$200.00</span>
+                        </div>
+                        <p class="card_desc">High converting narratives and brand storytelling drafted by experts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 6: Search Engine Optimization -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">06. Search Engine Optimization</h2>
+                <p class="q_desc">Determine the level of search engine ranking architecture.</p>
+                <div class="grid_2 radio_group" data-group="seo">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Standard Search Indexing">
+                        <div class="card_top">
+                            <span class="card_title">Standard Indexing</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">Basic metadata tags to ensure your site is visible to search engines.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="120.00" data-name="Advanced SEO Architecture">
+                        <div class="card_top">
+                            <span class="card_title">Advanced SEO</span>
+                            <span class="card_price">+A$120.00</span>
+                        </div>
+                        <p class="card_desc">Deep metadata engineering, speed optimization, and keyword routing.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 7: Domain Acquisition -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">07. Domain Acquisition</h2>
+                <p class="q_desc">Do you require us to purchase and configure your web address?</p>
+                <div class="grid_2 radio_group" data-group="domain">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Client Provided Domain Link">
+                        <div class="card_top">
+                            <span class="card_title">I Have A Domain</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">You own the URL and will point the DNS records to our servers.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="100.00" data-name="Domain Acquisition and Setup">
+                        <div class="card_top">
+                            <span class="card_title">Full Acquisition</span>
+                            <span class="card_price">+A$100.00</span>
+                        </div>
+                        <p class="card_desc">We handle the purchase, secure SSL setup, and backend routing entirely.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 8: Development Timeline -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">08. Development Timeline</h2>
+                <p class="q_desc">Select the required speed of your deployment.</p>
+                <div class="grid_2 radio_group" data-group="timeline">
+                    <div class="select_card active logic_select" data-price="0.00" data-name="Standard Development Cycle">
+                        <div class="card_top">
+                            <span class="card_title">Standard Delivery</span>
+                            <span class="card_price">Included</span>
+                        </div>
+                        <p class="card_desc">Thorough development cycle completed within standard timeframes.</p>
+                    </div>
+                    <div class="select_card logic_select" data-price="400.00" data-name="Priority Rush Deployment">
+                        <div class="card_top">
+                            <span class="card_title">Priority Rush</span>
+                            <span class="card_price">+A$400.00</span>
+                        </div>
+                        <p class="card_desc">Front of the line developer access. Your project is accelerated for rapid launch.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 9: Contact Details & Authentication -->
+            <div class="q_section gsap_reveal">
+                <h2 class="q_title">09. Secure Authentication</h2>
+                <p class="q_desc">Provide your contact details to securely log this specific architecture.</p>
+                <div class="client_details">
+                    <input type="text" id="clientName" placeholder="Full Name or Brand Name">
+                    <input type="email" id="clientEmail" placeholder="Secure Email Address">
+                </div>
+            </div>
+
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- 9. JAVASCRIPT LOGIC                        -->
+    <!-- What this does: Handles all math, UI       -->
+    <!-- updates, and sends data to Discord.        -->
+    <!-- ========================================== -->
     <script>
+        // --- Webhook URLs ---
+        // Active Webhook for this Discovery page
+        const DISCOVERY_WEBHOOK = "https://discord.com/api/webhooks/1499787620010692701/XJ2VPUe90NfzAeWQArRCVb3O_Q_J7SsTHkhYfD0mSYha_Uqw9syGSMRb_6XeQcnfj2vA";
+        
+        // Use these on your index.html
+        // const WEBSITE_LOGS_WEBHOOK = "https://discord.com/api/webhooks/1499787989663088872/9Pu4GOxpefdNsEJXFbtOkUzIMgSV8dTr5Ax34uh4q4kKXEBj8n8xpu0JWcwoFgIl8x4q";
+        // const ORDERS_WEBHOOK = "https://discord.com/api/webhooks/1499788076917067979/t1SQxLfY0nNegPbluIcuesNsLHyyxLtAWmHugtXYA_iWApwgpZlK0-13wgvrQLcGFwsF";
+
+        // --- Discord Webhook Function ---
+        async function sendToDiscord(webhookUrl, title, fields) {
+            const payload = {
+                content: "@everyone 🚨 **New Architecture Logged!**",
+                embeds: [{
+                    title: title,
+                    color: 16777215, // White embed color
+                    fields: fields,
+                    footer: { text: "Mode Creative | Systems Active" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (error) {
+                console.error("Discord Webhook Error:", error);
+            }
+        }
+
+        // --- Intro GSAP Animations ---
         const tl = gsap.timeline({
             onComplete: () => {
                 document.getElementById('loader').style.display = 'none';
-                gsap.to('.gsap_reveal', { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" });
+                gsap.to('.gsap_reveal', { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" });
             }
         });
 
@@ -203,19 +503,117 @@
         const targetW = text.scrollWidth + 15; 
         gsap.set(wrap, { width: 0 });
 
-        tl.to(wrap, { width: targetW, duration: 1.8, ease: "power2.out", delay: 0.5 })
-          .to(".cursor_blink", { opacity: 0, duration: 0.2, delay: 0.5 }) 
+        tl.to(wrap, { width: targetW, duration: 1.5, ease: "power2.out", delay: 0.3 })
+          .to(".cursor_blink", { opacity: 0, duration: 0.2, delay: 0.4 }) 
           .to("#loader", { opacity: 0, duration: 0.8, ease: "power4.inOut" });
 
-        document.getElementById('notifyBtn').addEventListener('click', function() {
-            const email = document.getElementById('userEmail').value;
-            if(email) {
-                this.textContent = "Waitlist Joined";
-                this.style.background = "#22c55e";
-                this.style.color = "#fff";
-                document.getElementById('userEmail').disabled = true;
+        // --- Math & Invoice Engine ---
+        const priceDisplay = document.getElementById('price_display');
+        const invoiceList = document.getElementById('invoice_list');
+        
+        function updateInvoiceAndTotal() {
+            let total = 0;
+            invoiceList.innerHTML = ''; 
+
+            // 1. Get Active Base Card
+            const activeBase = document.querySelector('.base_select.active');
+            if (activeBase) {
+                const basePrice = parseFloat(activeBase.getAttribute('data-price'));
+                const baseName = activeBase.getAttribute('data-name');
+                total += basePrice;
+                addInvoiceItem(baseName, basePrice);
             }
+
+            // 2. Get All Other Active Logic Cards
+            document.querySelectorAll('.logic_select.active').forEach(card => {
+                const itemPrice = parseFloat(card.getAttribute('data-price'));
+                const itemName = card.getAttribute('data-name');
+                total += itemPrice;
+                
+                if (itemPrice > 0) {
+                    addInvoiceItem(itemName, itemPrice);
+                } else {
+                    addInvoiceString(itemName, "Included");
+                }
+            });
+
+            // Update Final Price UI
+            priceDisplay.textContent = total.toFixed(2);
+            gsap.fromTo(priceDisplay, { scale: 1.1, color: "#ffffff" }, { scale: 1, color: "#ffffff", duration: 0.4 });
+        }
+
+        // Helpers to construct HTML for the receipt list
+        function addInvoiceItem(name, price) {
+            const li = document.createElement('li');
+            li.className = 'invoice_item';
+            li.innerHTML = `<span class="invoice_item_name">${name}</span><span class="invoice_item_price">A$${price.toFixed(2)}</span>`;
+            invoiceList.appendChild(li);
+        }
+        function addInvoiceString(name, stringValue) {
+            const li = document.createElement('li');
+            li.className = 'invoice_item';
+            li.innerHTML = `<span class="invoice_item_name">${name}</span><span class="invoice_item_price" style="color:#666;">${stringValue}</span>`;
+            invoiceList.appendChild(li);
+        }
+
+        // --- Interaction Logic ---
+        document.querySelectorAll('.radio_group').forEach(group => {
+            const cards = group.querySelectorAll('.select_card');
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    // Only one item per group can be active
+                    cards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    updateInvoiceAndTotal();
+                });
+            });
         });
+
+        // --- Submit Logic w/ Discord Integration ---
+        document.getElementById('submitBtn').addEventListener('click', async function() {
+            const emailInput = document.getElementById('clientEmail').value;
+            const nameInput = document.getElementById('clientName').value;
+            
+            if(!nameInput || !emailInput) {
+                alert("Please enter your Name and Email to process the architecture.");
+                return;
+            }
+
+            // Lock UI Button
+            this.textContent = "Data Secured";
+            this.classList.add('success_state');
+            document.getElementById('clientEmail').disabled = true;
+            document.getElementById('clientName').disabled = true;
+
+            // Compile Data for Discord Embed
+            let discordFields = [];
+            discordFields.push({ name: "👤 Client Name", value: nameInput, inline: true });
+            discordFields.push({ name: "📧 Client Email", value: emailInput, inline: true });
+            discordFields.push({ name: "💰 Estimated Value", value: `A$${priceDisplay.textContent}`, inline: true });
+
+            // Extract all active cards chosen by the user
+            let selectedArchitecture = "";
+            document.querySelectorAll('.select_card.active').forEach(card => {
+                selectedArchitecture += `• ${card.getAttribute('data-name')}\n`;
+            });
+            discordFields.push({ name: "🏗️ Architecture Breakdown", value: selectedArchitecture, inline: false });
+
+            // Send to Discord
+            await sendToDiscord(DISCOVERY_WEBHOOK, "New Project Discovery Log", discordFields);
+            
+            // Reset UI after 4 seconds (Visual feedback for user)
+            setTimeout(() => {
+                this.textContent = "Finalize Architecture";
+                this.classList.remove('success_state');
+                document.getElementById('clientEmail').disabled = false;
+                document.getElementById('clientName').disabled = false;
+                document.getElementById('clientEmail').value = '';
+                document.getElementById('clientName').value = '';
+            }, 4000);
+        });
+
+        // Initialize math on first load
+        updateInvoiceAndTotal();
     </script>
 </body>
 </html>
